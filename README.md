@@ -2,7 +2,7 @@
 
 **Gita GPT** is a full-stack, AI-driven spiritual companion built to provide guidance through the timeless teachings of the **Bhagavad Gita**. Utilizing a **Retrieval-Augmented Generation (RAG)** architecture, the application ensures that every response is factually grounded in sacred scripture, bridging the gap between ancient philosophy and modern Artificial Intelligence.
 
-
+https://gita-gpt-xi.vercel.app/
 ---
 
 ## ✨ Features
