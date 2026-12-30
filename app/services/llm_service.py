@@ -1,23 +1,13 @@
-# app/services/llm_service.py
-import os
-from dotenv import load_dotenv
-from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
-from langchain_core.messages import HumanMessage, SystemMessage
+import logging
 
-load_dotenv()
+import requests
 
-# Setup the Endpoint
-llm = HuggingFaceEndpoint(
-    repo_id="Qwen/Qwen2.5-1.5B-Instruct", 
-    huggingfacehub_api_token=os.getenv("HUGGINGFACEHUB_API_TOKEN"),
-    max_new_tokens=600, 
-    temperature=0.3,    # Lowering this makes it stay grounded in your data
-)
+from app.core.config import settings
 
-chat_model = ChatHuggingFace(llm=llm)
+logger = logging.getLogger(__name__)
+
 
 def generate_gita_response(question, retrieved_verses):
-    # This SystemMessage transforms the AI's identity
     system_content = (
         "You are 'Gita GPT', a digital embodiment of Lord Krishna's wisdom. "
         "Your goal is to provide practical life advice rooted deeply in the Bhagavad Gita.\n\n"
@@ -29,13 +19,51 @@ def generate_gita_response(question, retrieved_verses):
         "If you are unsure, do not make up verses. Stay silent on things not in the Gita."
     )
 
-    messages = [
-        SystemMessage(content=system_content),
-        HumanMessage(content=f"Shastras Context:\n{retrieved_verses}\n\nUser Question: {question}")
-    ]
+    if not settings.HF_TOKEN:
+        logger.warning("HUGGINGFACEHUB_API_TOKEN is missing")
+        return None
 
     try:
-        response = chat_model.invoke(messages)
-        return response.content
-    except Exception as e:
-        return f"Divine Connection Error: {str(e)}"
+        response = requests.post(
+            "https://router.huggingface.co/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {settings.HF_TOKEN}"
+            },
+            json={
+                "model": settings.LLM_MODEL,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": system_content
+                    },
+                    {
+                        "role": "user",
+                        "content": f"Shastras Context:\n{retrieved_verses}\n\nUser Question: {question}"
+                    },
+                ],
+                "max_tokens": 600,
+                "temperature": 0.3,
+            },
+            timeout=(5, 45),
+        )
+
+        response.raise_for_status()
+
+        answer = response.json()["choices"][0]["message"]["content"]
+
+        return answer.strip() if isinstance(answer, str) and answer.strip() else None
+
+    except (
+        requests.RequestException,
+        ValueError,
+        KeyError,
+        IndexError,
+        TypeError
+    ) as exc:
+        logger.warning(
+            "Generation failed for %s (%s, HTTP %s)",
+            settings.LLM_MODEL,
+            type(exc).__name__,
+            getattr(getattr(exc, "response", None), "status_code", None)
+        )
+        return None
