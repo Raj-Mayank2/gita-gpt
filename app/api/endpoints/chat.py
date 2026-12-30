@@ -20,7 +20,7 @@ collection = client.get_collection(name="gita_knowledge")
 # ... (imports remain the same)
 
 @router.post("/chat")
-async def chat_with_gita(request: ChatRequest):
+def chat_with_gita(request: ChatRequest):
     try:
         # SEARCH: Retrieve top 2 verses
         results = collection.query(
@@ -45,7 +45,29 @@ async def chat_with_gita(request: ChatRequest):
         combined_context = "\n\n".join(context_blocks)
         
         # GENERATE
+                # GENERATE
         answer = generate_gita_response(request.query, combined_context)
+
+        if not answer:
+            excerpts = []
+
+            for doc, meta in zip(
+                results["documents"][0],
+                results["metadatas"][0]
+            ):
+                meaning = doc.partition(
+                    "English Meaning:"
+                )[2].partition("Deep Explanation:")[0].strip()
+
+                if meaning:
+                    excerpts.append(
+                        f"BG {meta['chapter']}.{meta['verse']} - {meaning}"
+                    )
+
+            answer = "AI guidance is temporarily unavailable. Here are the closest scripture matches."
+
+            if excerpts:
+                answer += "\n\n" + "\n\n".join(excerpts)
         
         return {
             "question": request.query,
