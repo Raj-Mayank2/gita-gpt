@@ -18,7 +18,7 @@ class Settings:
     
     # 3. Model Identifiers
     # We use Qwen-2.5 for its speed and compassion on free-tier CPUs
-    LLM_MODEL: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "Qwen/Qwen3-Next-80B-A3B-Instruct")
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     
     # 4. Project Metadata
