@@ -14,11 +14,11 @@ class Settings:
     DB_PATH: str = os.getenv("DATABASE_PATH", "./app/db/gita_db")
     
     # 2. Your Hugging Face API Token (The Key to Wisdom)
-    HF_TOKEN: str = os.getenv("HUGGINGFACEHUB_API_TOKEN")
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY")
     
     # 3. Model Identifiers
     # We use Qwen-2.5 for its speed and compassion on free-tier CPUs
-    LLM_MODEL: str = os.getenv("LLM_MODEL", "Qwen/Qwen3-Next-80B-A3B-Instruct")
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     
     # 4. Project Metadata
