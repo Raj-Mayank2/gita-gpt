@@ -19,15 +19,15 @@ def generate_gita_response(question, retrieved_verses):
         "If you are unsure, do not make up verses. Stay silent on things not in the Gita."
     )
 
-    if not settings.HF_TOKEN:
-        logger.warning("HUGGINGFACEHUB_API_TOKEN is missing")
+    if not settings.GROQ_API_KEY:
+        logger.warning("GROQ_API_KEY is missing")
         return None
 
     try:
         response = requests.post(
-            "https://router.huggingface.co/v1/chat/completions",
+            "	https://api.groq.com/openai/v1/chat/completions",
             headers={
-                "Authorization": f"Bearer {settings.HF_TOKEN}"
+                "Authorization": f"Bearer {settings.GROQ_API_KEY}"
             },
             json={
                 "model": settings.LLM_MODEL,
@@ -41,7 +41,7 @@ def generate_gita_response(question, retrieved_verses):
                         "content": f"Shastras Context:\n{retrieved_verses}\n\nUser Question: {question}"
                     },
                 ],
-                "max_tokens": 600,
+                "max_completion_tokens": 2048,
                 "temperature": 0.3,
             },
             timeout=(5, 45),
